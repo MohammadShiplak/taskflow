@@ -31,3 +31,8 @@ try {
 app.listen(env.port, () => {
   console.log(`Listening on http://localhost:${env.port}`);
 });
+/*
+
+curl.exe -i http://localhost:3000/
+
+*/
