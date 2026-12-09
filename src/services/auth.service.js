@@ -22,9 +22,22 @@ export async function registerUser({ name, email, password }) {
   }
 }
 
-export async function loginUser({ email, password }) {
+export async function loginUser(credentials = {}) {
+  const { email, password } = credentials ?? {};
+
+  if (
+    typeof email !== "string" ||
+    !email.trim() ||
+    typeof password !== "string" ||
+    !password
+  ) {
+    throw new AppError("Email and password are required", 400);
+  }
+
   // 1. Find the user and explicitly include the password hash.
-  const user = await User.findOne({ email }).select("+password");
+  const user = await User.findOne({ email: email.trim().toLowerCase() }).select(
+    "+password",
+  );
 
   // 2. Compare the submitted password.
   // If the user doesn't exist, compare against a dummy hash.
@@ -51,4 +64,9 @@ export async function loginUser({ email, password }) {
     user: safeUser,
     accessToken,
   };
+}
+export async function getCurrentUser(userId) {
+  const user = await User.findById(userId).select("name email role createdAt");
+  if (!user) throw new AppError("user not found", 404);
+  return user;
 }
