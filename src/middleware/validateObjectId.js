@@ -1,8 +1,9 @@
 import mongoose from "mongoose";
+import { AppError } from "../utils/AppError.js";
 
-export function validateObjectId(req, res, next, id) {
-  if (!mongoose.isObjectIdOrHexString(id)) {
-    return res.status(400).json({ error: "Invalid id" });
+export function validateObjectId(req, res, next) {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return next(new AppError("Task not found", 404));
   }
   next();
 }

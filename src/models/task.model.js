@@ -32,8 +32,13 @@ const tasksSchema = new mongoose.Schema(
     dueDate: {
       type: Date,
     },
+    owner: {
+      type: mongoose.Schema.ObjectId,
+      ref: "User",
+      required: true,
+    },
   },
   { timestamps: true },
 );
-
+tasksSchema.index({ owner: 1, createdAt: -1 });
 export const Task = mongoose.model("Task", tasksSchema);

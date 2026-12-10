@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { Task } from "../models/task.model.js";
+import * as taskService from "../services/task.service.js";
 const UPDATABLE_FIELDS = [
   "title",
   "description",
@@ -8,79 +8,45 @@ const UPDATABLE_FIELDS = [
   "dueDate",
 ];
 
-export async function updateTask(req, res) {
-  const updates = {};
-
-  for (const field of UPDATABLE_FIELDS) {
-    if (req.body?.[field] !== undefined) {
-      updates[field] = req.body[field];
-    }
-  }
-
-  if (Object.keys(updates).length === 0) {
-    return res.status(400).json({ error: "No updatable fields provided" });
-  }
-
+export async function updateTask(req, res, next) {
   try {
-    const task = await Task.findByIdAndUpdate(req.params.id, updates, {
-      new: true,
-      runValidators: true,
-    }).lean();
-
-    if (!task) {
-      return res.status(404).json({ error: "Task not found" });
-    }
-
-    res.json({ data: task });
+    const task = await taskService.updateTask(
+      req.user.id,
+      req.params.id,
+      req.body,
+    );
+    res.status(200).json({ status: "success", data: { task } });
   } catch (err) {
-    if (err instanceof mongoose.Error.ValidationError) {
-      return res
-        .status(400)
-        .json({ error: "Validation failed", details: validationDetails(err) });
-    }
-    throw err;
+    next(err);
   }
 }
 
-export async function createTask(req, res) {
-  const { title, description, status, priority, dueDate } = req.body ?? {};
-
+export async function createTask(req, res, next) {
   try {
-    const task = await Task.create({
-      title,
-      description,
-      status,
-      priority,
-      dueDate,
-    });
-    res.status(201).json({ data: task });
+    const task = await taskService.createTask(req.user.id, req.body);
+    res.status(201).json({ status: "success", data: { task } });
   } catch (err) {
-    if (err instanceof mongoose.Error.ValidationError) {
-      const details = Object.fromEntries(
-        Object.entries(err.errors).map(([field, e]) => [field, e.message]),
-      );
-      return res.status(400).json({ error: "Validation failed", details });
-    }
-    throw err;
+    next(err);
   }
 }
-export async function listTasks(req, res) {
-  // TEMPORARY: a hard limit until real pagination in a later step
-  const tasks = await Task.find()
-    .select("title description status priority dueDate")
-    .sort({ createdAt: -1 })
-    .limit(50)
-    .lean();
-  res.json({ data: tasks });
+export async function listTasks(req, res, next) {
+  try {
+    const tasks = await taskService.listTasks(req.user.id);
+    res
+      .status(200)
+      .json({ status: "success", results: tasks.length, data: { tasks } });
+  } catch (err) {
+    next(err);
+  }
 }
 
-export async function getTask(req, res) {
-  const task = await Task.findById(req.params.id).lean();
-
-  if (!task) {
-    return res.status(404).json({ error: "Task not found" });
+export async function getTask(req, res, next) {
+  try {
+    const task = await taskService.getTask(req.user.id, req.params.id);
+    res.status(200).json({ status: "success", data: { task } });
+  } catch (err) {
+    next(err);
   }
-  res.json({ data: task });
 }
 
 function validationDetails(err) {
@@ -89,11 +55,11 @@ function validationDetails(err) {
   );
 }
 
-export async function deleteTask(req, res) {
-  const task = await Task.findByIdAndDelete(req.params.id);
-
-  if (!task) {
-    return res.status(404).json({ error: "Task not found" });
+export async function deleteTask(req, res, next) {
+  try {
+    await taskService.deleteTask(req.user.id, req.params.id);
+    res.status(204).send();
+  } catch (err) {
+    next(err);
   }
-  res.status(204).send();
 }

@@ -1,23 +1,17 @@
 import { Router } from "express";
-import {
-  createTask,
-  listTasks,
-  getTask,
-  deleteTask,
-  updateTask,
-} from "../controllers/task.controller.js";
+import * as ctrl from "../controllers/task.controller.js";
 import { validateObjectId } from "../middleware/validateObjectId.js";
+import { authenticate } from "../middleware/auth.middleware.js";
 const router = Router();
 
-router.post("/", createTask);
+router.use(authenticate); // every route below requires a valid token
 
-router.get("/", listTasks);
-router.param("id", validateObjectId);
-router.get("/:id", getTask);
-
-router.delete("/:id", deleteTask);
-
-router.patch("/:id", updateTask);
+router.route("/").get(ctrl.listTasks).post(ctrl.createTask);
+router
+  .route("/:id")
+  .get(validateObjectId, ctrl.getTask)
+  .patch(validateObjectId, ctrl.updateTask)
+  .delete(validateObjectId, ctrl.deleteTask);
 
 export default router;
 //
