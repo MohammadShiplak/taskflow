@@ -1,9 +1,34 @@
+import { randomUUID } from "node:crypto";
 import { User } from "../models/user.model.js";
+import { RefreshToken } from "../models/refresh-token.model.js";
 import { AppError } from "../utils/AppError.js";
 import bcrypt from "bcrypt";
-import { signAccessToken } from "../utils/tokens.js";
+import {
+  signAccessToken,
+  generateRefreshToken,
+  hashToken,
+  REFRESH_TTL_MS,
+} from "../utils/tokens.js";
 
 const DUMMY_PASSWORD_HASH = bcrypt.hashSync("not-a-real-password", 12);
+
+async function issueRefreshToken(userId, family = randomUUID()) {
+  const token = generateRefreshToken();
+  await RefreshToken.create({
+    user: userId,
+    tokenHash: hashToken(token),
+    family,
+    expiresAt: new Date(Date.now() + REFRESH_TTL_MS),
+  });
+  return token;
+}
+
+function revokeFamily(family) {
+  return RefreshToken.updateMany(
+    { family, revokedAt: null },
+    { $set: { revokedAt: new Date() } },
+  );
+}
 
 export async function registerUser({ name, email, password }) {
   try {
@@ -63,8 +88,53 @@ export async function loginUser(credentials = {}) {
   return {
     user: safeUser,
     accessToken,
+    refreshToken: await issueRefreshToken(user._id),
   };
 }
+
+export async function refreshSession(rawToken) {
+  if (typeof rawToken !== "string" || !rawToken) {
+    throw new AppError("Refresh token required", 401);
+  }
+
+  const tokenHash = hashToken(rawToken);
+  const current = await RefreshToken.findOneAndUpdate(
+    { tokenHash, revokedAt: null, expiresAt: { $gt: new Date() } },
+    { $set: { revokedAt: new Date() } },
+    { new: true },
+  );
+
+  if (!current) {
+    const known = await RefreshToken.findOne({ tokenHash });
+    if (known) await revokeFamily(known.family);
+    throw new AppError("Invalid refresh token", 401);
+  }
+
+  const user = await User.findById(current.user).select("_id role isActive");
+  if (!user || !user.isActive) {
+    throw new AppError("Invalid refresh token", 401);
+  }
+
+  return {
+    accessToken: signAccessToken(user),
+    refreshToken: await issueRefreshToken(user._id, current.family),
+  };
+}
+
+export async function logoutSession(rawToken) {
+  if (typeof rawToken !== "string" || !rawToken) return;
+
+  const known = await RefreshToken.findOne({ tokenHash: hashToken(rawToken) });
+  if (known) await revokeFamily(known.family);
+}
+
+export function logoutAll(userId) {
+  return RefreshToken.updateMany(
+    { user: userId, revokedAt: null },
+    { $set: { revokedAt: new Date() } },
+  );
+}
+
 export async function getCurrentUser(userId) {
   const user = await User.findById(userId).select("name email role createdAt");
   if (!user) throw new AppError("user not found", 404);

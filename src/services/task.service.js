@@ -19,6 +19,7 @@ export function listTasks(userId) {
 export async function getTask(userId, taskId) {
   const task = await Task.findOne({ _id: taskId, owner: userId });
   if (!task) throw new AppError("Task not found", 404);
+  return task;
 }
 
 export async function updateTask(userId, taskId, body) {
@@ -32,4 +33,5 @@ export async function updateTask(userId, taskId, body) {
 }
 export async function deleteTask(userId, taskId) {
   const task = await Task.findOneAndDelete({ _id: taskId, owner: userId });
+  if (!task) throw new AppError("Task not found", 404);
 }
