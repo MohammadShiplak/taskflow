@@ -29,15 +29,8 @@ export async function createTask(req, res, next) {
     next(err);
   }
 }
-export async function listTasks(req, res, next) {
-  try {
-    const tasks = await taskService.listTasks(req.user.id);
-    res
-      .status(200)
-      .json({ status: "success", results: tasks.length, data: { tasks } });
-  } catch (err) {
-    next(err);
-  }
+export function listTasks(req, res) {
+  res.json({ query: req.validatedQuery });
 }
 
 export async function getTask(req, res, next) {
