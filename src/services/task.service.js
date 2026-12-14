@@ -1,12 +1,23 @@
+import { TASK_STATUS } from "../constants/task.constants.js";
 import { Task } from "../models/task.model.js";
 import { AppError } from "../utils/AppError.js";
 
 const MAX_LIST = 100;
-
-function pickTaskFields({ title, description, status, priority, dueDate }) {
-  const fields = { title, description, status, priority, dueDate };
+const UPDATABLE_FIELDS = [
+  "title",
+  "description",
+  "status",
+  "priority",
+  "dueDate",
+  "startDate",
+  "tags",
+  "isArchived",
+];
+function pickTaskFields(body) {
   return Object.fromEntries(
-    Object.entries(fields).filter(([, value]) => value !== undefined),
+    UPDATABLE_FIELDS
+      .filter((field) => body[field] !== undefined)
+      .map((field) => [field, body[field]]),
   );
 }
 export function createTask(userId, body) {
@@ -23,13 +34,21 @@ export async function getTask(userId, taskId) {
 }
 
 export async function updateTask(userId, taskId, body) {
-  const task = await Task.findOneAndUpdate(
-    { _id: taskId, owner: userId },
-    { $set: pickTaskFields(body) },
-    { new: true, runValidators: true },
-  );
+  const task = await Task.findOne({ _id: taskId, owner: userId });
   if (!task) throw new AppError("Task not found", 404);
-  return task;
+
+  for (const field of UPDATABLE_FIELDS) {
+    if (body[field] !== undefined) {
+      task[field] = body[field];
+    }
+  }
+
+  if (task.isModified("status")) {
+    task.completedAt =
+      task.status === TASK_STATUS.COMPLETED ? new Date() : undefined;
+  }
+
+  return task.save();
 }
 export async function deleteTask(userId, taskId) {
   const task = await Task.findOneAndDelete({ _id: taskId, owner: userId });

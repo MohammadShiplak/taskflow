@@ -1,8 +1,10 @@
 import mongoose from "mongoose";
-
-export const TASK_STATUS = ["todo", "in_progress", "completed "];
-
-export const TASK_PRIORITIES = ["low", "medium", "high", "urgent"];
+import {
+  TASK_STATUS,
+  TASK_STATUS_VALUES,
+  TASK_PRIORITY,
+  TASK_PRIORITY_VALUES,
+} from "../constants/task.constants.js";
 
 const tasksSchema = new mongoose.Schema(
   {
@@ -21,17 +23,22 @@ const tasksSchema = new mongoose.Schema(
 
     status: {
       type: String,
-      enum: TASK_STATUS,
-      default: "todo",
+      enum: TASK_STATUS_VALUES,
+      default: TASK_STATUS.TODO,
     },
     priority: {
       type: String,
-      enum: TASK_PRIORITIES,
-      default: "medium",
+      enum: TASK_PRIORITY_VALUES,
+      default: TASK_PRIORITY.MEDIUM,
     },
-    dueDate: {
-      type: Date,
+    dueDate: Date,
+    startDate: Date,
+    completedAt: Date,
+    tags: {
+      type: [{ type: String, trim: true, lowercase: true, maxlength: 30 }],
+      default: [],
     },
+    isArchived: { type: Boolean, default: false },
     owner: {
       type: mongoose.Schema.ObjectId,
       ref: "User",
@@ -40,5 +47,6 @@ const tasksSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+tasksSchema.index({ owner: 1, status: 1, dueDate: 1 });
 tasksSchema.index({ owner: 1, createdAt: -1 });
 export const Task = mongoose.model("Task", tasksSchema);
