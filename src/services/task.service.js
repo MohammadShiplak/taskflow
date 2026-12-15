@@ -1,8 +1,7 @@
 import { TASK_STATUS } from "../constants/task.constants.js";
 import { Task } from "../models/task.model.js";
 import { AppError } from "../utils/AppError.js";
-
-const MAX_LIST = 100;
+import { buildTaskFilter } from "./task.filters.js";
 const UPDATABLE_FIELDS = [
   "title",
   "description",
@@ -15,16 +14,22 @@ const UPDATABLE_FIELDS = [
 ];
 function pickTaskFields(body) {
   return Object.fromEntries(
-    UPDATABLE_FIELDS
-      .filter((field) => body[field] !== undefined)
-      .map((field) => [field, body[field]]),
+    UPDATABLE_FIELDS.filter((field) => body[field] !== undefined).map(
+      (field) => [field, body[field]],
+    ),
   );
 }
 export function createTask(userId, body) {
   return Task.create({ ...pickTaskFields(body), owner: userId });
 }
-export function listTasks(userId) {
-  return Task.find({ owner: userId }).sort({ createdAt: -1 }).limit(MAX_LIST);
+export async function listTasks(userId, query) {
+  const filter = buildTaskFilter(userId, query);
+  const sortDirection = query.order === "asc" ? 1 : -1;
+  return Task.find(filter)
+    .sort({ [query.sortBy]: sortDirection })
+    .skip((query.page - 1) * query.limit)
+    .limit(query.limit)
+    .lean();
 }
 
 export async function getTask(userId, taskId) {
