@@ -1,7 +1,12 @@
-import { TASK_STATUS } from "../constants/task.constants.js";
+import {
+  PRIORITY_RANK,
+  TASK_PRIORITY,
+  TASK_STATUS,
+} from "../constants/task.constants.js";
 import { Task } from "../models/task.model.js";
 import { AppError } from "../utils/AppError.js";
 import { buildTaskFilter } from "./task.filters.js";
+import { buildTaskSort } from "./task.sort.js";
 const UPDATABLE_FIELDS = [
   "title",
   "description",
@@ -20,16 +25,25 @@ function pickTaskFields(body) {
   );
 }
 export function createTask(userId, body) {
-  return Task.create({ ...pickTaskFields(body), owner: userId });
+  const data = pickTaskFields(body);
+  return Task.create({
+    ...data,
+    owner: userId,
+    priorityRank: PRIORITY_RANK[data.priority ?? TASK_PRIORITY.MEDIUM],
+  });
 }
 export async function listTasks(userId, query) {
   const filter = buildTaskFilter(userId, query);
-  const sortDirection = query.order === "asc" ? 1 : -1;
-  return Task.find(filter)
-    .sort({ [query.sortBy]: sortDirection })
+  const sort = buildTaskSort(query.sortBy, query.order);
+  const cursor = Task.find(filter)
+    .sort(sort)
     .skip((query.page - 1) * query.limit)
     .limit(query.limit)
     .lean();
+  if (query.sortBy === "title") {
+    cursor.collation({ locale: "en", strength: 2 });
+  }
+  return cursor;
 }
 
 export async function getTask(userId, taskId) {
@@ -51,6 +65,10 @@ export async function updateTask(userId, taskId, body) {
   if (task.isModified("status")) {
     task.completedAt =
       task.status === TASK_STATUS.COMPLETED ? new Date() : undefined;
+  }
+
+  if (task.isModified("priority")) {
+    task.priorityRank = PRIORITY_RANK[task.priority];
   }
 
   return task.save();

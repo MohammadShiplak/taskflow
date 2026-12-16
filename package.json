@@ -6,7 +6,8 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node --env-file=.env src/server.js",
-    "dev": "node --watch --env-file=.env src/server.js"
+    "dev": "node --watch --env-file=.env src/server.js",
+    "backfill:priority-rank": "node --env-file=.env scripts/backfill-priority-rank.js"
   },
   "keywords": [],
   "author": "",
