@@ -5,6 +5,7 @@ import {
 } from "../constants/task.constants.js";
 import { Task } from "../models/task.model.js";
 import { AppError } from "../utils/AppError.js";
+import { buildPaginationMeta, getSkip } from "../utils/pagination.js";
 import { buildTaskFilter } from "./task.filters.js";
 import { buildTaskSort } from "./task.sort.js";
 const UPDATABLE_FIELDS = [
@@ -35,15 +36,27 @@ export function createTask(userId, body) {
 export async function listTasks(userId, query) {
   const filter = buildTaskFilter(userId, query);
   const sort = buildTaskSort(query.sortBy, query.order);
-  const cursor = Task.find(filter)
+  const skip = getSkip(query.page, query.limit);
+
+  const findQuery = Task.find(filter)
     .sort(sort)
-    .skip((query.page - 1) * query.limit)
+    .skip(skip)
     .limit(query.limit)
     .lean();
+
   if (query.sortBy === "title") {
-    cursor.collation({ locale: "en", strength: 2 });
+    findQuery.collation({ locale: "en", strength: 2 });
   }
-  return cursor;
+
+  const [items, total] = await Promise.all([
+    findQuery,
+    Task.countDocuments(filter),
+  ]);
+
+  return {
+    items,
+    meta: buildPaginationMeta({ page: query.page, limit: query.limit, total }),
+  };
 }
 
 export async function getTask(userId, taskId) {

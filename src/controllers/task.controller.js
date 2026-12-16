@@ -31,8 +31,11 @@ export async function createTask(req, res, next) {
 }
 export const listTasks = async (req, res, next) => {
   try {
-    const tasks = await taskService.listTasks(req.user.id, req.validatedQuery);
-    res.json({ status: "success", data: tasks });
+    const { items, meta } = await taskService.listTasks(
+      req.user.id,
+      req.validatedQuery,
+    );
+    res.json({ status: "success", data: items, meta });
   } catch (err) {
     next(err);
   }

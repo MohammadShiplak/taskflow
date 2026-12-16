@@ -20,6 +20,7 @@ app.use((err, req, res, next) => {
     return res.status(400).json({ status: "fail", message });
   }
   const status = err.statusCode || 500;
+  if (status >= 500) console.error(err);
   res.status(status).json({
     status: status < 500 ? "fail" : "error",
     message: status < 500 ? err.message : "Internal server error",
