@@ -44,11 +44,17 @@ const tasksSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    project: {
+      type: mongoose.Schema.ObjectId,
+      ref: "Project",
+      default: null,
+    },
     priorityRank: { type: Number, min: 1, max: 4, default: 2 },
   },
   { timestamps: true },
 );
 tasksSchema.index({ owner: 1, status: 1, dueDate: 1 });
+tasksSchema.index({ owner: 1, project: 1, status: 1 });
 tasksSchema.index({ owner: 1, createdAt: -1 });
 tasksSchema.index({ owner: 1, priorityRank: -1, _id: -1 });
 export const Task = mongoose.model("Task", tasksSchema);

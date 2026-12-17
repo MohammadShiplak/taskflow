@@ -6,6 +6,7 @@ import {
 import { Task } from "../models/task.model.js";
 import { AppError } from "../utils/AppError.js";
 import { buildPaginationMeta, getSkip } from "../utils/pagination.js";
+import { assertProjectOwned } from "./project.service.js";
 import { buildTaskFilter } from "./task.filters.js";
 import { buildTaskSort } from "./task.sort.js";
 const UPDATABLE_FIELDS = [
@@ -17,6 +18,7 @@ const UPDATABLE_FIELDS = [
   "startDate",
   "tags",
   "isArchived",
+  "project",
 ];
 function pickTaskFields(body) {
   return Object.fromEntries(
@@ -25,8 +27,9 @@ function pickTaskFields(body) {
     ),
   );
 }
-export function createTask(userId, body) {
+export async function createTask(userId, body) {
   const data = pickTaskFields(body);
+  await assertProjectOwned(userId, data.project);
   return Task.create({
     ...data,
     owner: userId,
@@ -68,6 +71,10 @@ export async function getTask(userId, taskId) {
 export async function updateTask(userId, taskId, body) {
   const task = await Task.findOne({ _id: taskId, owner: userId });
   if (!task) throw new AppError("Task not found", 404);
+
+  if (body.project !== undefined) {
+    await assertProjectOwned(userId, body.project);
+  }
 
   for (const field of UPDATABLE_FIELDS) {
     if (body[field] !== undefined) {

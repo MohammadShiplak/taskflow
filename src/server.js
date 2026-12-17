@@ -4,6 +4,7 @@ import { env } from "./config/env.js";
 import { connectDB } from "./config/db.js";
 import taskRoutes from "./routes/task.routes.js";
 import authRoutes from "./routes/auth.routes.js";
+import projectRoutes from "./routes/project.routes.js";
 import cookieParser from "cookie-parser";
 const app = express();
 
@@ -11,6 +12,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use("/api/v1/tasks", taskRoutes);
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/projects", projectRoutes);
 
 app.use((err, req, res, next) => {
   if (err.name === "ValidationError") {

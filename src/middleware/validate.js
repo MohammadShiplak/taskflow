@@ -1,3 +1,21 @@
+export const validateBody = (schema) => (req, res, next) => {
+  const result = schema.safeParse(req.body);
+
+  if (!result.success) {
+    return res.status(400).json({
+      status: "fail",
+      message: "Invalid request body",
+      errors: result.error.issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: issue.message,
+      })),
+    });
+  }
+
+  req.validatedBody = result.data;
+  next();
+};
+
 export const validateQuery = (schema) => (req, res, next) => {
   const result = schema.safeParse(req.query);
 
