@@ -7,7 +7,7 @@ export async function createProject(req, res, next) {
       req.user.id,
       req.validatedBody,
     );
-    res.status(201).json({ status: "success", data: project });
+    res.status(201).json({ status: "success", data: { project } });
   } catch (err) {
     next(err);
   }
@@ -19,7 +19,7 @@ export async function listProjects(req, res, next) {
       req.user.id,
       req.validatedQuery,
     );
-    res.json({ status: "success", data: items, meta });
+    res.json({ status: "success", data: { projects: items, meta } });
   } catch (err) {
     next(err);
   }

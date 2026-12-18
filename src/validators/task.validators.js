@@ -3,6 +3,7 @@ import {
   TASK_PRIORITY_VALUES,
   TASK_STATUS_VALUES,
 } from "../constants/task.constants.js";
+import { objectIdSchema } from "./common.validators.js";
 
 const booleanString = z.enum(["true", "false"]).transform((value) => value === "true");
 
@@ -13,6 +14,7 @@ export const listTasksQuerySchema = z
     search: z.string().trim().min(1).max(100).optional(),
     status: z.enum(TASK_STATUS_VALUES).optional(),
     priority: z.enum(TASK_PRIORITY_VALUES).optional(),
+    project: objectIdSchema.optional(),
     tags: z
       .string()
       .optional()

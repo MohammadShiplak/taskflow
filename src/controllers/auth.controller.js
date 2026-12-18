@@ -34,8 +34,8 @@ export async function login(req, res, next) {
 
     setRefreshCookie(res, refreshToken);
     res.status(200).json({
-      message: "Login successful",
-      ...result,
+      status: "success",
+      data: result,
     });
   } catch (err) {
     next(err);

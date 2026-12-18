@@ -7,6 +7,7 @@ export function buildTaskFilter(userId, q, now = new Date()) {
 
   if (q.status) filter.status = q.status;
   if (q.priority) filter.priority = q.priority;
+  if (q.project) filter.project = q.project;
   if (q.tags?.length) filter.tags = { $all: q.tags };
 
   if (q.search) {

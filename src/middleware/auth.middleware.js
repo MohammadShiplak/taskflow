@@ -36,9 +36,9 @@ export async function authenticate(req, res, next) {
 
 export function authorize(...allowedRoles) {
   return (req, res, next) => {
-    if (!allowedRoles.includes(req.user.role)) {
-      return next(new AppError("You do not have permission to do this"));
+    if (!req.user || !allowedRoles.includes(req.user.role)) {
+      return next(new AppError("You do not have permission to do this", 403));
     }
+    return next();
   };
-  next();
 }

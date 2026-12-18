@@ -8,7 +8,7 @@ export const addSubtask = async (req, res, next) => {
       req.params.taskId,
       req.validatedBody,
     );
-    res.status(201).json({ status: "success", data: task });
+    res.status(201).json({ status: "success", data: { task } });
   } catch (err) {
     next(err);
   }
@@ -23,7 +23,7 @@ export const updateSubtask = async (req, res, next) => {
       subtaskId,
       req.validatedBody,
     );
-    res.status(200).json({ status: "success", data: task });
+    res.status(200).json({ status: "success", data: { task } });
   } catch (err) {
     next(err);
   }
@@ -37,7 +37,7 @@ export const deleteSubtask = async (req, res, next) => {
       taskId,
       subtaskId,
     );
-    res.status(200).json({ status: "success", data: task });
+    res.status(200).json({ status: "success", data: { task } });
   } catch (err) {
     next(err);
   }

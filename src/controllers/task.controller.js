@@ -35,7 +35,7 @@ export const listTasks = async (req, res, next) => {
       req.user.id,
       req.validatedQuery,
     );
-    res.json({ status: "success", data: items, meta });
+    res.json({ status: "success", data: { tasks: items, meta } });
   } catch (err) {
     next(err);
   }
