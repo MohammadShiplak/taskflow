@@ -4,10 +4,28 @@ import {
   TASK_STATUS_VALUES,
   TASK_PRIORITY,
   TASK_PRIORITY_VALUES,
+  MAX_SUBTASKS,
 } from "../constants/task.constants.js";
 
+const subtasksSchema = new mongoose.Schema(
+  {
+    title: { type: String, required: true, trim: true, maxlength: 200 },
+
+    isCompleted: { type: Boolean, default: false },
+  },
+  { timestamps: true },
+);
 const tasksSchema = new mongoose.Schema(
   {
+    subtasks: {
+      type: [subtasksSchema],
+      default: [],
+      validate: {
+        validator: (value) => value.length <= MAX_SUBTASKS,
+        message: `A Task can have at most ${MAX_SUBTASKS} subtasks`,
+      },
+    },
+
     title: {
       type: String,
       required: [true, "Title is required"],
@@ -51,8 +69,10 @@ const tasksSchema = new mongoose.Schema(
     },
     priorityRank: { type: Number, min: 1, max: 4, default: 2 },
   },
+
   { timestamps: true },
 );
+
 tasksSchema.index({ owner: 1, status: 1, dueDate: 1 });
 tasksSchema.index({ owner: 1, project: 1, status: 1 });
 tasksSchema.index({ owner: 1, createdAt: -1 });

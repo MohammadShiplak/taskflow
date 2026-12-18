@@ -33,3 +33,21 @@ export const validateQuery = (schema) => (req, res, next) => {
   req.validatedQuery = result.data;
   next();
 };
+
+export const validateParams = (schema) => (req, res, next) => {
+  const result = schema.safeParse(req.params);
+
+  if (!result.success) {
+    return res.status(400).json({
+      status: "fail",
+      message: "Invalid route parameters",
+      errors: result.error.issues.map((issue) => ({
+        field: issue.path.join("."),
+        message: issue.message,
+      })),
+    });
+  }
+
+  req.validatedParams = result.data;
+  next();
+};

@@ -18,6 +18,7 @@ export const PRIORITY_RANK = Object.freeze({
   [TASK_PRIORITY.HIGH]: 3,
   [TASK_PRIORITY.URGENT]: 4,
 });
+export const MAX_SUBTASKS = 50;
 
 export const TASK_STATUS_VALUES = Object.values(TASK_STATUS);
 export const TASK_PRIORITY_VALUES = Object.values(TASK_PRIORITY);
