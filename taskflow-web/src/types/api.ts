@@ -1,0 +1,69 @@
+export type TaskStatus = "todo" | "in_progress" | "completed";
+export type TaskPriority = "low" | "medium" | "high" | "urgent";
+export type ProjectStatus = "not_started" | "active" | "completed" | "archived";
+
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+}
+export interface ApiSuccess<T> {
+  status: "success";
+  data: T;
+  meta?: PaginationMeta;
+}
+export interface ApiFailure {
+  status: "fail" | "error";
+  message: string;
+  errors?: { field: string; message: string }[];
+}
+
+export interface User {
+  _id: string;
+  name: string;
+  email: string;
+  role: "user" | "admin";
+  createdAt: string;
+}
+export interface Subtask {
+  _id: string;
+  title: string;
+  isCompleted: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+export interface Task {
+  _id: string;
+  title: string;
+  description?: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  priorityRank: number;
+  dueDate?: string;
+  startDate?: string;
+  completedAt?: string;
+  tags: string[];
+  isArchived: boolean;
+  owner: string;
+  project: string | null;
+  subtasks: Subtask[];
+  createdAt: string;
+  updatedAt: string;
+}
+export interface Project {
+  _id: string;
+  name: string;
+  description: string;
+  status: ProjectStatus;
+  startDate?: string;
+  endDate?: string;
+  color: string;
+  owner: string;
+  taskCount?: number;
+  completionPercentage?: number;
+  createdAt: string;
+  updatedAt: string;
+}

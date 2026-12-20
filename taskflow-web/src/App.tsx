@@ -1,16 +1,18 @@
 import { useState } from "react";
-
+import { useEffect } from "react";
+import { getMe, login } from "./api/auth.api";
 import "./App.css";
 
 function App() {
-  return (
-    <>
-      <div className=" min-h-screen flex  mt-3.5 text-amber-600 p-7 justify-center items-center ">
-        <h1>Hello react.js</h1>
-        <h1>Hello react.js</h1> <h1>Hello react.js</h1> <h1>Hello react.js</h1>
-      </div>
-    </>
-  );
+  return useEffect(() => {
+    (async () => {
+      await login({
+        email: "mohammadshiplak@gmail.com",
+        password: "123456789asd",
+      });
+      console.log(await getMe());
+    })();
+  }, []);
 }
 
 export default App;
