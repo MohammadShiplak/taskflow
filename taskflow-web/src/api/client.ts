@@ -79,3 +79,6 @@ export function getFieldErrors(error: unknown): Record<string, string> {
     (error.response?.data?.errors ?? []).map((e) => [e.field, e.message]),
   );
 }
+export function getStatusCode(error: unknown): number | undefined {
+  return axios.isAxiosError(error) ? error.response?.status : undefined;
+}
