@@ -6,10 +6,7 @@ import "./App.css";
 function App() {
   return useEffect(() => {
     (async () => {
-      await login({
-        email: "mohammadshiplak@gmail.com",
-        password: "123456789asd",
-      });
+      await login({ email: "you@example.com", password: "your-password" });
       console.log(await getMe());
     })();
   }, []);
