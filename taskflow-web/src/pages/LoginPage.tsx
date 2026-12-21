@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { Link, Navigate, useLocation } from "react-router";
 import { getErrorMessage } from "../api/client";
 import { FormField } from "../components/FormField";
+import { PageLoader } from "../components/PageLoader";
 import { useAuth } from "../hooks/useAuth";
 import { loginSchema, type LoginFormValues } from "../schemas/auth.schemas";
 
@@ -29,7 +30,7 @@ export default function LoginPage() {
     }
   });
 
-  if (status === "loading") return <p className="p-8">Loading…</p>;
+  if (status === "loading") return <PageLoader />;
   if (status === "authenticated") return <Navigate to={from} replace />;
 
   return (

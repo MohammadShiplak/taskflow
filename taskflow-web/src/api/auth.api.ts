@@ -42,6 +42,6 @@ export async function logoutAll(): Promise<void> {
 }
 
 export async function getMe(): Promise<User> {
-  const res = await api.get<ApiSuccess<User>>("/auth/me");
-  return res.data.data;
+  const res = await api.get<ApiSuccess<{ user: User }>>("/auth/me");
+  return res.data.data.user;
 }

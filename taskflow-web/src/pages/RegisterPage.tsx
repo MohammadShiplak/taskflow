@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate } from "react-router";
 import { register as registerUser } from "../api/auth.api";
 import { getErrorMessage, getStatusCode } from "../api/client";
 import { FormField } from "../components/FormField";
+import { PageLoader } from "../components/PageLoader";
 import { useAuth } from "../hooks/useAuth";
 import {
   registerSchema,
@@ -37,7 +38,7 @@ export default function RegisterPage() {
     }
   });
 
-  if (status === "loading") return <p className="p-8">Loading…</p>;
+  if (status === "loading") return <PageLoader />;
   if (status === "authenticated") return <Navigate to="/" replace />;
 
   return (

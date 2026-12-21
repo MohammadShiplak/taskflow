@@ -1,37 +1,28 @@
 import { Route, Routes } from "react-router";
+import { AppLayout } from "./components/AppLayout";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+import DashboardPage from "./pages/DashboardPage";
 import LoginPage from "./pages/LoginPage";
+import NotFoundPage from "./pages/NotFoundPage";
+import ProjectsPage from "./pages/ProjectsPage";
 import RegisterPage from "./pages/RegisterPage";
-import { useAuth } from "./hooks/useAuth";
-
-function Home() {
-  // temporary, replaced by the dashboard
-  const { user, logout } = useAuth();
-  return (
-    <div className="space-y-3 p-8">
-      <h1 className="text-3xl font-bold">TaskFlow</h1>
-      <p>{user ? `Signed in as ${user.name}` : "Not signed in"}</p>
-      {user && (
-        <button
-          onClick={logout}
-          className="rounded bg-gray-700 px-3 py-1 text-white"
-        >
-          Log out
-        </button>
-      )}
-    </div>
-  );
-}
+import TasksPage from "./pages/TasksPage";
 
 export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
-      <Route
-        path="*"
-        element={<h1 className="p-8 text-3xl font-bold">Not found</h1>}
-      />
+
+      <Route element={<ProtectedRoute />}>
+        <Route element={<AppLayout />}>
+          <Route index element={<DashboardPage />} />
+          <Route path="tasks" element={<TasksPage />} />
+          <Route path="projects" element={<ProjectsPage />} />
+        </Route>
+      </Route>
+
+      <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }
