@@ -67,3 +67,29 @@ export interface Project {
   createdAt: string;
   updatedAt: string;
 }
+export type SortField =
+  | "createdAt"
+  | "updatedAt"
+  | "dueDate"
+  | "priority"
+  | "title";
+export type SortOrder = "asc" | "desc";
+
+export interface Paginated<T> {
+  items: T[];
+  meta: PaginationMeta;
+}
+
+export interface ListTasksParams {
+  page: number;
+  limit: number;
+  sortBy: SortField;
+  order: SortOrder;
+  search?: string;
+  status?: TaskStatus;
+  priority?: TaskPriority;
+  project?: string;
+  tags?: string[];
+  overdue?: true; // type forbids `false`: omit the param for "any"
+  isArchived?: true;
+}

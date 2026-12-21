@@ -82,3 +82,7 @@ export function getFieldErrors(error: unknown): Record<string, string> {
 export function getStatusCode(error: unknown): number | undefined {
   return axios.isAxiosError(error) ? error.response?.status : undefined;
 }
+
+export function isRequestCancelled(error: unknown): boolean {
+  return axios.isCancel(error);
+}
