@@ -19,6 +19,7 @@ export const SORT_FIELD_VALUES = [
   "title",
 ] as const satisfies readonly SortField[];
 export const PAGE_SIZES = [10, 20, 50] as const;
+export const MAX_SUBTASKS = 50;
 
 export const STATUS_LABELS: Record<TaskStatus, string> = {
   todo: "To Do",

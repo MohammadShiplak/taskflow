@@ -42,8 +42,8 @@ export interface Task {
   status: TaskStatus;
   priority: TaskPriority;
   priorityRank: number;
-  dueDate?: string;
-  startDate?: string;
+  dueDate?: string | null;
+  startDate?: string | null;
   completedAt?: string;
   tags: string[];
   isArchived: boolean;
@@ -92,4 +92,17 @@ export interface ListTasksParams {
   tags?: string[];
   overdue?: true; // type forbids `false`: omit the param for "any"
   isArchived?: true;
+}
+export interface TaskInput {
+  title: string;
+  description: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  dueDate: string | null; // "YYYY-MM-DD", or null to clear
+  tags: string[];
+}
+export type TaskUpdate = Partial<TaskInput> & { isArchived?: boolean };
+export interface SubtaskUpdate {
+  title?: string;
+  isCompleted?: boolean;
 }
