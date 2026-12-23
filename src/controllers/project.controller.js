@@ -25,6 +25,31 @@ export async function listProjects(req, res, next) {
   }
 }
 
+export async function getProject(req, res, next) {
+  try {
+    const project = await projectService.getProject(
+      req.user.id,
+      req.params.id,
+    );
+    res.json({ status: "success", data: { project } });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function updateProject(req, res, next) {
+  try {
+    const project = await projectService.updateProject(
+      req.user.id,
+      req.params.id,
+      req.validatedBody,
+    );
+    res.json({ status: "success", data: { project } });
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function deleteProject(req, res, next) {
   try {
     const deleted = await projectService.deleteProject(

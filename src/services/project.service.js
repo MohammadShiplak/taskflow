@@ -8,13 +8,79 @@ import { buildPaginationMeta, getSkip } from "../utils/pagination.js";
 
 export async function createProject(userId, data) {
   try {
-    return await Project.create({ ...data, owner: userId });
+    const project = await Project.create({ ...data, owner: userId });
+    return {
+      ...project.toObject(),
+      taskCount: 0,
+      completionPercentage: 0,
+    };
   } catch (err) {
     if (err.code === 11000) {
       throw new AppError("A project with this name already exists", 409);
     }
     throw err;
   }
+}
+
+export async function getProject(userId, projectId) {
+  const project = await Project.findOne({
+    _id: projectId,
+    owner: userId,
+  }).lean();
+  if (!project) throw new AppError("Project not found", 404);
+
+  const [stats] = await Task.aggregate([
+    {
+      $match: {
+        owner: new mongoose.Types.ObjectId(userId),
+        project: project._id,
+        isArchived: false,
+      },
+    },
+    {
+      $group: {
+        _id: "$project",
+        total: { $sum: 1 },
+        completed: {
+          $sum: {
+            $cond: [{ $eq: ["$status", TASK_STATUS.COMPLETED] }, 1, 0],
+          },
+        },
+      },
+    },
+  ]);
+  const total = stats?.total ?? 0;
+  const completed = stats?.completed ?? 0;
+
+  return {
+    ...project,
+    taskCount: total,
+    completionPercentage:
+      total === 0 ? 0 : Math.round((completed / total) * 100),
+  };
+}
+
+export async function updateProject(userId, projectId, data) {
+  const project = await Project.findOne({ _id: projectId, owner: userId });
+  if (!project) throw new AppError("Project not found", 404);
+
+  const startDate =
+    data.startDate === undefined ? project.startDate : data.startDate;
+  const endDate = data.endDate === undefined ? project.endDate : data.endDate;
+  if (startDate && endDate && startDate > endDate) {
+    throw new AppError("endDate must be on or after startDate", 400);
+  }
+
+  Object.assign(project, data);
+  try {
+    await project.save();
+  } catch (err) {
+    if (err.code === 11000) {
+      throw new AppError("A project with this name already exists", 409);
+    }
+    throw err;
+  }
+  return getProject(userId, projectId);
 }
 
 export async function assertProjectOwned(userId, projectId) {

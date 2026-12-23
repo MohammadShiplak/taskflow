@@ -6,6 +6,7 @@ import { validateBody, validateQuery } from "../middleware/validate.js";
 import {
   createProjectSchema,
   listProjectsQuerySchema,
+  updateProjectSchema,
 } from "../validators/project.validators.js";
 
 const router = Router();
@@ -15,6 +16,14 @@ router
   .route("/")
   .post(validateBody(createProjectSchema), ctrl.createProject)
   .get(validateQuery(listProjectsQuerySchema), ctrl.listProjects);
-router.delete("/:id", validateObjectIdFor("Project"), ctrl.deleteProject);
+router
+  .route("/:id")
+  .get(validateObjectIdFor("Project"), ctrl.getProject)
+  .patch(
+    validateObjectIdFor("Project"),
+    validateBody(updateProjectSchema),
+    ctrl.updateProject,
+  )
+  .delete(validateObjectIdFor("Project"), ctrl.deleteProject);
 
 export default router;

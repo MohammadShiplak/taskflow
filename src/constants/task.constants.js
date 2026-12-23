@@ -22,3 +22,8 @@ export const MAX_SUBTASKS = 50;
 
 export const TASK_STATUS_VALUES = Object.values(TASK_STATUS);
 export const TASK_PRIORITY_VALUES = Object.values(TASK_PRIORITY);
+
+export const PROJECT_REF = Object.freeze({
+  path: "project",
+  select: "name color",
+});

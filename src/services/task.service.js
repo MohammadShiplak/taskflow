@@ -1,4 +1,5 @@
 import {
+  PROJECT_REF,
   PRIORITY_RANK,
   TASK_PRIORITY,
   TASK_STATUS,
@@ -30,11 +31,12 @@ function pickTaskFields(body) {
 export async function createTask(userId, body) {
   const data = pickTaskFields(body);
   await assertProjectOwned(userId, data.project);
-  return Task.create({
+  const task = await Task.create({
     ...data,
     owner: userId,
     priorityRank: PRIORITY_RANK[data.priority ?? TASK_PRIORITY.MEDIUM],
   });
+  return task.populate(PROJECT_REF);
 }
 export async function listTasks(userId, query) {
   const filter = buildTaskFilter(userId, query);
@@ -42,6 +44,7 @@ export async function listTasks(userId, query) {
   const skip = getSkip(query.page, query.limit);
 
   const findQuery = Task.find(filter)
+    .populate(PROJECT_REF)
     .sort(sort)
     .skip(skip)
     .limit(query.limit)
@@ -63,7 +66,9 @@ export async function listTasks(userId, query) {
 }
 
 export async function getTask(userId, taskId) {
-  const task = await Task.findOne({ _id: taskId, owner: userId });
+  const task = await Task.findOne({ _id: taskId, owner: userId }).populate(
+    PROJECT_REF,
+  );
   if (!task) throw new AppError("Task not found", 404);
   return task;
 }
@@ -91,7 +96,8 @@ export async function updateTask(userId, taskId, body) {
     task.priorityRank = PRIORITY_RANK[task.priority];
   }
 
-  return task.save();
+  await task.save();
+  return task.populate(PROJECT_REF);
 }
 export async function deleteTask(userId, taskId) {
   const task = await Task.findOneAndDelete({ _id: taskId, owner: userId });
