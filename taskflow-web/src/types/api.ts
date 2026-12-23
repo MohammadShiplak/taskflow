@@ -48,7 +48,7 @@ export interface Task {
   tags: string[];
   isArchived: boolean;
   owner: string;
-  project: string | null;
+  project: ProjectRef | null;
   subtasks: Subtask[];
   createdAt: string;
   updatedAt: string;
@@ -99,10 +99,36 @@ export interface TaskInput {
   status: TaskStatus;
   priority: TaskPriority;
   dueDate: string | null; // "YYYY-MM-DD", or null to clear
+  project: string | null;
   tags: string[];
 }
 export type TaskUpdate = Partial<TaskInput> & { isArchived?: boolean };
 export interface SubtaskUpdate {
   title?: string;
   isCompleted?: boolean;
+}
+export interface ProjectRef {
+  _id: string;
+  name: string;
+  color: string;
+}
+// In Project:   startDate?: string | null;  endDate?: string | null;
+// In TaskInput: project: string | null;
+
+export interface ProjectInput {
+  name: string;
+  description: string;
+  status: ProjectStatus;
+  startDate: string | null;
+  endDate: string | null;
+  color: string;
+}
+export type ProjectSortField = "createdAt" | "endDate";
+export interface ListProjectsParams {
+  page: number;
+  limit: number;
+  sortBy: ProjectSortField;
+  order: SortOrder;
+  search?: string;
+  status?: ProjectStatus;
 }

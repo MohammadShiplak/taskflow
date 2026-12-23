@@ -3,9 +3,12 @@ import { AppLayout } from "./components/AppLayout";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import DashboardPage from "./pages/DashboardPage";
 import EditTaskPage from "./pages/EditTaskPage";
+import EditProjectPage from "./pages/EditProjectPage";
 import LoginPage from "./pages/LoginPage";
 import NewTaskPage from "./pages/NewTaskPage";
+import NewProjectPage from "./pages/NewProjectPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import ProjectDetailsPage from "./pages/ProjectDetailsPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import RegisterPage from "./pages/RegisterPage";
 import TaskDetailsPage from "./pages/TaskDetailsPage";
@@ -25,6 +28,9 @@ export default function App() {
           <Route path="tasks/:id" element={<TaskDetailsPage />} />
           <Route path="tasks/:id/edit" element={<EditTaskPage />} />
           <Route path="projects" element={<ProjectsPage />} />
+          <Route path="projects/new" element={<NewProjectPage />} />
+          <Route path="projects/:id" element={<ProjectDetailsPage />} />
+          <Route path="projects/:id/edit" element={<EditProjectPage />} />
         </Route>
       </Route>
 

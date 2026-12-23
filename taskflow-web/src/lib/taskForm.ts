@@ -8,6 +8,7 @@ export const emptyTaskFormValues: TaskFormValues = {
   status: "todo",
   priority: "medium",
   dueDate: "",
+  project: "",
   tags: "",
 };
 
@@ -18,6 +19,7 @@ export function taskToFormValues(task: Task): TaskFormValues {
     status: task.status,
     priority: task.priority,
     dueDate: task.dueDate ? toInputDate(task.dueDate) : "",
+    project: task.project?._id ?? "",
     tags: task.tags.join(", "),
   };
 }
@@ -29,6 +31,7 @@ export function toTaskPayload(values: TaskFormValues): TaskInput {
     status: values.status,
     priority: values.priority,
     dueDate: values.dueDate === "" ? null : values.dueDate,
+    project: values.project === "" ? null : values.project,
     tags: parseTags(values.tags),
   };
 }

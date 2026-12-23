@@ -1,9 +1,16 @@
 import { Link, useLocation } from "react-router";
 import { formatDate } from "../lib/dates";
 import type { Task } from "../types/api";
+import { ProjectChip } from "./ProjectBadges";
 import { PriorityBadge, StatusBadge } from "./TaskBadges";
 
-export function TaskItem({ task }: { task: Task }) {
+export function TaskItem({
+  task,
+  showProject = true,
+}: {
+  task: Task;
+  showProject?: boolean;
+}) {
   const location = useLocation();
   const { dueDate } = task;
   const isOverdue =
@@ -49,6 +56,7 @@ export function TaskItem({ task }: { task: Task }) {
             {doneSubtasks}/{subtasks.length} subtasks
           </span>
         )}
+        {showProject && task.project && <ProjectChip project={task.project} />}
         {task.tags.map((tag, i) => (
           <span
             key={`${tag}-${i}`}

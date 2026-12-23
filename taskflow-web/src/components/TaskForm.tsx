@@ -8,6 +8,7 @@ import {
   TASK_PRIORITY_VALUES,
   TASK_STATUS_VALUES,
 } from "../constants/task.constants";
+import { useProjectOptions } from "../hooks/useProjects";
 import { taskFormSchema, type TaskFormValues } from "../schemas/task.schemas";
 import { FormField } from "./FormField";
 import { TextAreaField } from "./TextAreaField";
@@ -47,6 +48,12 @@ export function TaskForm({
   onSubmit,
   onCancel,
 }: TaskFormProps) {
+  const projects = useProjectOptions();
+  const projectOptions =
+    projects.state.status === "success" ? projects.state.data : [];
+  const missingDefault =
+    defaultValues.project !== "" &&
+    !projectOptions.some((p) => p._id === defaultValues.project);
   const {
     register,
     handleSubmit,
@@ -88,6 +95,35 @@ export function TaskForm({
         error={errors.description?.message}
         {...register("description")}
       />
+
+      {projects.state.status === "success" ? (
+        <Select label="Project" {...register("project")}>
+          <option value="">No project</option>
+          {projectOptions.map((p) => (
+            <option key={p._id} value={p._id}>
+              {p.name}
+            </option>
+          ))}
+          {missingDefault && (
+            <option value={defaultValues.project}>Current project</option>
+          )}
+        </Select>
+      ) : projects.state.status === "error" ? (
+        <p role="alert" className="text-sm text-red-700">
+          Couldn't load projects.{" "}
+          <button
+            type="button"
+            onClick={projects.reload}
+            className="underline"
+          >
+            Retry
+          </button>
+        </p>
+      ) : (
+        <p role="status" className="text-sm text-gray-500">
+          Loading projects…
+        </p>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Select label="Status" {...register("status")}>

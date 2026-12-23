@@ -11,6 +11,7 @@ import {
   TASK_PRIORITY_VALUES,
   TASK_STATUS_VALUES,
 } from "../constants/task.constants";
+import { useProjectOptions } from "../hooks/useProjects";
 import { useTasks } from "../hooks/useTasks";
 import { parseTaskParams } from "../lib/taskQuery";
 
@@ -73,6 +74,9 @@ export default function TasksPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const params = useMemo(() => parseTaskParams(searchParams), [searchParams]);
   const { status, items, meta, error, reload } = useTasks(params);
+  const projects = useProjectOptions();
+  const projectOptions =
+    projects.state.status === "success" ? projects.state.data : [];
   const searchRef = useRef<HTMLInputElement>(null);
 
   function patchParams(
@@ -242,7 +246,7 @@ export default function TasksPage() {
           </button>
         </form>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <SelectField
             label="Status"
             value={params.status ?? ""}
@@ -267,6 +271,23 @@ export default function TasksPage() {
                 {PRIORITY_LABELS[p]}
               </option>
             ))}
+          </SelectField>
+
+          <SelectField
+            label="Project"
+            value={params.project ?? ""}
+            onChange={(v) => patchParams({ project: v })}
+          >
+            <option value="">All</option>
+            {projectOptions.map((p) => (
+              <option key={p._id} value={p._id}>
+                {p.name}
+              </option>
+            ))}
+            {params.project &&
+              !projectOptions.some((p) => p._id === params.project) && (
+                <option value={params.project}>Selected project</option>
+              )}
           </SelectField>
 
           <SelectField

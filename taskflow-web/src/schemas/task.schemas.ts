@@ -30,6 +30,9 @@ export const taskFormSchema = z.object({
       (v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v),
       "Enter a valid date",
     ),
+  project: z
+    .string()
+    .refine((v) => v === "" || /^[0-9a-fA-F]{24}$/.test(v), "Invalid project"),
   tags: z
     .string()
     .refine(
