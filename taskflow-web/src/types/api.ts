@@ -112,6 +112,40 @@ export interface ProjectRef {
   name: string;
   color: string;
 }
+
+export interface TaskSummary {
+  _id: string;
+  title: string;
+  status: TaskStatus;
+  priority: TaskPriority;
+  dueDate?: string | null;
+  project: ProjectRef | null;
+}
+export interface DashboardData {
+  summary: {
+    totalTasks: number;
+    todoTasks: number;
+    inProgressTasks: number;
+    completedTasks: number;
+    overdueTasks: number;
+    completionPercentage: number;
+    totalProjects: number;
+    activeProjects: number;
+    completedProjects: number;
+  };
+  tasksByStatus: { status: TaskStatus; count: number }[];
+  tasksByPriority: { priority: TaskPriority; count: number }[];
+  completedPerWeek: { weekStart: string; count: number }[];
+  upcomingDeadlines: TaskSummary[];
+  recentTasks: TaskSummary[];
+  projectProgress: {
+    _id: string;
+    name: string;
+    color: string;
+    taskCount: number;
+    completionPercentage: number;
+  }[];
+}
 // In Project:   startDate?: string | null;  endDate?: string | null;
 // In TaskInput: project: string | null;
 

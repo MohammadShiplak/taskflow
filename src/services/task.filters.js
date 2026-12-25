@@ -2,6 +2,13 @@
 import { TASK_STATUS } from "../constants/task.constants.js";
 import { escapeRegex } from "../utils/escapeRegex.js";
 
+export function overdueCondition(now = new Date()) {
+  return {
+    dueDate: { $lt: now },
+    status: { $ne: TASK_STATUS.COMPLETED },
+  };
+}
+
 export function buildTaskFilter(userId, q, now = new Date()) {
   const filter = { owner: userId, isArchived: q.isArchived };
 
@@ -21,12 +28,9 @@ export function buildTaskFilter(userId, q, now = new Date()) {
     if (q.dueBefore) filter.dueDate.$lte = q.dueBefore;
   }
 
-  const overdueCondition = {
-    dueDate: { $lt: now },
-    status: { $ne: TASK_STATUS.COMPLETED },
-  };
-  if (q.overdue === true) filter.$and = [overdueCondition];
-  if (q.overdue === false) filter.$nor = [overdueCondition];
+  const overdue = overdueCondition(now);
+  if (q.overdue === true) filter.$and = [overdue];
+  if (q.overdue === false) filter.$nor = [overdue];
 
   return filter;
 }

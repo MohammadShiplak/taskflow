@@ -10,5 +10,13 @@ export function formatDate(iso: string): string {
   });
 }
 
+export function formatShortDate(iso: string): string {
+  return new Date(iso).toLocaleDateString(undefined, {
+    timeZone: "UTC",
+    month: "short",
+    day: "numeric",
+  });
+}
+
 // createdAt / updatedAt / completedAt ARE instants: show them in local time.
 export const formatDateTime = (iso: string) => new Date(iso).toLocaleString();

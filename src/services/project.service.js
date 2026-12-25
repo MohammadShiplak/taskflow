@@ -6,6 +6,43 @@ import { AppError } from "../utils/AppError.js";
 import { escapeRegex } from "../utils/escapeRegex.js";
 import { buildPaginationMeta, getSkip } from "../utils/pagination.js";
 
+export async function withStats(userId, projects) {
+  const stats = await Task.aggregate([
+    {
+      $match: {
+        owner: new mongoose.Types.ObjectId(userId),
+        project: { $in: projects.map((project) => project._id) },
+        isArchived: false,
+      },
+    },
+    {
+      $group: {
+        _id: "$project",
+        total: { $sum: 1 },
+        completed: {
+          $sum: {
+            $cond: [{ $eq: ["$status", TASK_STATUS.COMPLETED] }, 1, 0],
+          },
+        },
+      },
+    },
+  ]);
+
+  const statsByProject = new Map(stats.map((stat) => [String(stat._id), stat]));
+  return projects.map((project) => {
+    const stat = statsByProject.get(String(project._id)) ?? {
+      total: 0,
+      completed: 0,
+    };
+    return {
+      ...project,
+      taskCount: stat.total,
+      completionPercentage:
+        stat.total === 0 ? 0 : Math.round((stat.completed / stat.total) * 100),
+    };
+  });
+}
+
 export async function createProject(userId, data) {
   try {
     const project = await Project.create({ ...data, owner: userId });
@@ -109,42 +146,7 @@ export async function listProjects(userId, query) {
     Project.countDocuments(filter),
   ]);
 
-  const stats = await Task.aggregate([
-    {
-      $match: {
-        owner: new mongoose.Types.ObjectId(userId),
-        project: { $in: projects.map((project) => project._id) },
-        isArchived: false,
-      },
-    },
-    {
-      $group: {
-        _id: "$project",
-        total: { $sum: 1 },
-        completed: {
-          $sum: {
-            $cond: [{ $eq: ["$status", TASK_STATUS.COMPLETED] }, 1, 0],
-          },
-        },
-      },
-    },
-  ]);
-
-  const statsByProject = new Map(
-    stats.map((stat) => [String(stat._id), stat]),
-  );
-  const items = projects.map((project) => {
-    const stat = statsByProject.get(String(project._id)) ?? {
-      total: 0,
-      completed: 0,
-    };
-    return {
-      ...project,
-      taskCount: stat.total,
-      completionPercentage:
-        stat.total === 0 ? 0 : Math.round((stat.completed / stat.total) * 100),
-    };
-  });
+  const items = await withStats(userId, projects);
 
   return {
     items,
