@@ -7,6 +7,7 @@ import authRoutes from "./routes/auth.routes.js";
 import projectRoutes from "./routes/project.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 import cookieParser from "cookie-parser";
+import { notFound, errorHandler } from "./middleware/errorHandler.js";
 const app = express();
 
 app.use(express.json());
@@ -16,20 +17,8 @@ app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/projects", projectRoutes);
 app.use("/api/v1/dashboard", dashboardRoutes);
 
-app.use((err, req, res, next) => {
-  if (err.name === "ValidationError") {
-    const message = Object.values(err.errors)
-      .map((e) => e.message)
-      .join(", ");
-    return res.status(400).json({ status: "fail", message });
-  }
-  const status = err.statusCode || 500;
-  if (status >= 500) console.error(err);
-  res.status(status).json({
-    status: status < 500 ? "fail" : "error",
-    message: status < 500 ? err.message : "Internal server error",
-  });
-});
+app.use(notFound);
+app.use(errorHandler);
 
 const DB_STATES = ["disconnected", "connected", "connecting", "disconnecting"];
 

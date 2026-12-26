@@ -8,45 +8,29 @@ const UPDATABLE_FIELDS = [
   "dueDate",
 ];
 
-export async function updateTask(req, res, next) {
-  try {
-    const task = await taskService.updateTask(
-      req.user.id,
-      req.params.id,
-      req.validatedBody,
-    );
-    res.status(200).json({ status: "success", data: { task } });
-  } catch (err) {
-    next(err);
-  }
+export async function updateTask(req, res) {
+  const task = await taskService.updateTask(
+    req.user.id,
+    req.params.id,
+    req.validatedBody,
+  );
+  res.status(200).json({ status: "success", data: { task } });
 }
 
-export async function createTask(req, res, next) {
-  try {
-    const task = await taskService.createTask(req.user.id, req.validatedBody);
-    res.status(201).json({ status: "success", data: { task } });
-  } catch (err) {
-    next(err);
-  }
+export async function createTask(req, res) {
+  const task = await taskService.createTask(req.user.id, req.validatedBody);
+  res.status(201).json({ status: "success", data: { task } });
 }
-export const listTasks = async (req, res, next) => {
-  try {
-    const { items, meta } = await taskService.listTasks(
-      req.user.id,
-      req.validatedQuery,
-    );
-    res.json({ status: "success", data: { tasks: items, meta } });
-  } catch (err) {
-    next(err);
-  }
+export const listTasks = async (req, res) => {
+  const { items, meta } = await taskService.listTasks(
+    req.user.id,
+    req.validatedQuery,
+  );
+  res.json({ status: "success", data: { tasks: items, meta } });
 };
-export async function getTask(req, res, next) {
-  try {
-    const task = await taskService.getTask(req.user.id, req.params.id);
-    res.status(200).json({ status: "success", data: { task } });
-  } catch (err) {
-    next(err);
-  }
+export async function getTask(req, res) {
+  const task = await taskService.getTask(req.user.id, req.params.id);
+  res.status(200).json({ status: "success", data: { task } });
 }
 
 function validationDetails(err) {
@@ -55,11 +39,7 @@ function validationDetails(err) {
   );
 }
 
-export async function deleteTask(req, res, next) {
-  try {
-    await taskService.deleteTask(req.user.id, req.params.id);
-    res.status(204).send();
-  } catch (err) {
-    next(err);
-  }
+export async function deleteTask(req, res) {
+  await taskService.deleteTask(req.user.id, req.params.id);
+  res.status(204).send();
 }

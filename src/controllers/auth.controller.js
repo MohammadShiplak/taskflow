@@ -19,26 +19,18 @@ const setRefreshCookie = (res, token) =>
   res.cookie(COOKIE_NAME, token, { ...baseCookie, maxAge: REFRESH_TTL_MS });
 const clearRefreshCookie = (res) => res.clearCookie(COOKIE_NAME, baseCookie);
 
-export async function register(req, res, next) {
-  try {
-    const user = await registerUser(req.validatedBody);
-    res.status(201).json({ status: "success", data: { user } });
-  } catch (err) {
-    next(err);
-  }
+export async function register(req, res) {
+  const user = await registerUser(req.validatedBody);
+  res.status(201).json({ status: "success", data: { user } });
 }
-export async function login(req, res, next) {
-  try {
-    const { refreshToken, ...result } = await loginUser(req.validatedBody);
+export async function login(req, res) {
+  const { refreshToken, ...result } = await loginUser(req.validatedBody);
 
-    setRefreshCookie(res, refreshToken);
-    res.status(200).json({
-      status: "success",
-      data: result,
-    });
-  } catch (err) {
-    next(err);
-  }
+  setRefreshCookie(res, refreshToken);
+  res.status(200).json({
+    status: "success",
+    data: result,
+  });
 }
 
 export async function refresh(req, res, next) {
@@ -54,31 +46,19 @@ export async function refresh(req, res, next) {
   }
 }
 
-export async function logout(req, res, next) {
-  try {
-    await logoutSession(req.cookies?.[COOKIE_NAME]);
-    clearRefreshCookie(res);
-    res.status(204).send();
-  } catch (err) {
-    next(err);
-  }
+export async function logout(req, res) {
+  await logoutSession(req.cookies?.[COOKIE_NAME]);
+  clearRefreshCookie(res);
+  res.status(204).send();
 }
 
-export async function logoutAllDevices(req, res, next) {
-  try {
-    await logoutAll(req.user.id);
-    clearRefreshCookie(res);
-    res.status(204).send();
-  } catch (err) {
-    next(err);
-  }
+export async function logoutAllDevices(req, res) {
+  await logoutAll(req.user.id);
+  clearRefreshCookie(res);
+  res.status(204).send();
 }
 
-export async function me(req, res, next) {
-  try {
-    const user = await getCurrentUser(req.user.id);
-    res.status(200).json({ status: "success", data: { user } });
-  } catch (err) {
-    next(err);
-  }
+export async function me(req, res) {
+  const user = await getCurrentUser(req.user.id);
+  res.status(200).json({ status: "success", data: { user } });
 }
