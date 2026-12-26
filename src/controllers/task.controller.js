@@ -13,7 +13,7 @@ export async function updateTask(req, res, next) {
     const task = await taskService.updateTask(
       req.user.id,
       req.params.id,
-      req.body,
+      req.validatedBody,
     );
     res.status(200).json({ status: "success", data: { task } });
   } catch (err) {
@@ -23,7 +23,7 @@ export async function updateTask(req, res, next) {
 
 export async function createTask(req, res, next) {
   try {
-    const task = await taskService.createTask(req.user.id, req.body);
+    const task = await taskService.createTask(req.user.id, req.validatedBody);
     res.status(201).json({ status: "success", data: { task } });
   } catch (err) {
     next(err);

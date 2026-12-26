@@ -21,8 +21,7 @@ const clearRefreshCookie = (res) => res.clearCookie(COOKIE_NAME, baseCookie);
 
 export async function register(req, res, next) {
   try {
-    const { name, email, password } = req.body;
-    const user = await registerUser({ name, email, password });
+    const user = await registerUser(req.validatedBody);
     res.status(201).json({ status: "success", data: { user } });
   } catch (err) {
     next(err);
@@ -30,7 +29,7 @@ export async function register(req, res, next) {
 }
 export async function login(req, res, next) {
   try {
-    const { refreshToken, ...result } = await loginUser(req.body ?? {});
+    const { refreshToken, ...result } = await loginUser(req.validatedBody);
 
     setRefreshCookie(res, refreshToken);
     res.status(200).json({

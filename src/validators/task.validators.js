@@ -47,3 +47,34 @@ export const listTasksQuerySchema = z
       path: ["dueAfter"],
     },
   );
+
+// Only ISO strings: coerce alone turns null or true into a 1970 date
+const isoDate = z
+  .union([z.iso.date(), z.iso.datetime({ offset: true })])
+  .pipe(z.coerce.date());
+
+export const createTaskSchema = z.strictObject({
+  title: z.string().trim().min(1).max(200),
+  description: z.string().trim().max(2000).optional(),
+  status: z.enum(TASK_STATUS_VALUES).optional(),
+  priority: z.enum(TASK_PRIORITY_VALUES).optional(),
+  dueDate: isoDate.optional(),
+  startDate: isoDate.optional(),
+  tags: z
+    .array(z.string().trim().toLowerCase().min(1).max(30))
+    .max(10)
+    .optional(),
+  project: objectIdSchema.optional(),
+});
+
+export const updateTaskSchema = createTaskSchema
+  .partial()
+  .extend({
+    dueDate: isoDate.nullable().optional(),
+    startDate: isoDate.nullable().optional(),
+    project: objectIdSchema.nullable().optional(),
+    isArchived: z.boolean().optional(),
+  })
+  .refine((body) => Object.keys(body).length > 0, {
+    message: "Provide at least one field",
+  });

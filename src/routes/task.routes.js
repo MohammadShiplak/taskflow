@@ -2,8 +2,16 @@ import { Router } from "express";
 import * as ctrl from "../controllers/task.controller.js";
 import { validateObjectId } from "../middleware/validateObjectId.js";
 import { authenticate } from "../middleware/auth.middleware.js";
-import { validateBody, validateParams, validateQuery } from "../middleware/validate.js";
-import { listTasksQuerySchema } from "../validators/task.validators.js";
+import {
+  validateBody,
+  validateParams,
+  validateQuery,
+} from "../middleware/validate.js";
+import {
+  createTaskSchema,
+  listTasksQuerySchema,
+  updateTaskSchema,
+} from "../validators/task.validators.js";
 import * as subtaskCtrl from "../controllers/subtask.controller.js";
 import {
   createSubtaskSchema,
@@ -18,7 +26,7 @@ router.use(authenticate); // every route below requires a valid token
 router
   .route("/")
   .get(validateQuery(listTasksQuerySchema), ctrl.listTasks)
-  .post(ctrl.createTask);
+  .post(validateBody(createTaskSchema), ctrl.createTask);
 
 router.post(
   "/:taskId/subtasks",
@@ -41,7 +49,7 @@ router
 router
   .route("/:id")
   .get(validateObjectId, ctrl.getTask)
-  .patch(validateObjectId, ctrl.updateTask)
+  .patch(validateObjectId, validateBody(updateTaskSchema), ctrl.updateTask)
   .delete(validateObjectId, ctrl.deleteTask);
 
 export default router;

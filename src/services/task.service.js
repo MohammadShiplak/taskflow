@@ -28,13 +28,22 @@ function pickTaskFields(body) {
     ),
   );
 }
+
+function assertDateOrder({ startDate, dueDate }) {
+  if (startDate && dueDate && startDate > dueDate) {
+    throw new AppError("dueDate must be on or after startDate", 400);
+  }
+}
+
 export async function createTask(userId, body) {
   const data = pickTaskFields(body);
+  assertDateOrder(data);
   await assertProjectOwned(userId, data.project);
   const task = await Task.create({
     ...data,
     owner: userId,
     priorityRank: PRIORITY_RANK[data.priority ?? TASK_PRIORITY.MEDIUM],
+    completedAt: data.status === TASK_STATUS.COMPLETED ? new Date() : undefined,
   });
   return task.populate(PROJECT_REF);
 }
@@ -86,6 +95,8 @@ export async function updateTask(userId, taskId, body) {
       task[field] = body[field];
     }
   }
+
+  assertDateOrder(task);
 
   if (task.isModified("status")) {
     task.completedAt =
