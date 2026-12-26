@@ -54,8 +54,8 @@ export default function DashboardPage() {
   const { summary } = data;
 
   return (
-    <div className={`space-y-6 ${isRefetching ? "opacity-60" : ""}`} aria-busy={isRefetching}>
-      <div className="flex flex-wrap items-end justify-between gap-3">
+    <div className={`dashboard-page space-y-6 ${isRefetching ? "opacity-60" : ""}`} aria-busy={isRefetching}>
+      <div className="dashboard-heading flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Dashboard</h1>
           <p className="mt-1 text-gray-600">Welcome back, {user?.name}.</p>

@@ -17,7 +17,7 @@ export default function EditTaskPage() {
   const task = state.task;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="task-form-page mx-auto max-w-2xl space-y-6">
       <h1 className="text-2xl font-bold">Edit task</h1>
       <TaskForm
         defaultValues={taskToFormValues(task)}

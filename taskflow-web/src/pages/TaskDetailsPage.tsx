@@ -81,7 +81,7 @@ export default function TaskDetailsPage() {
     );
 
   return (
-    <article className="mx-auto max-w-3xl space-y-6">
+    <article className="task-detail-page mx-auto max-w-3xl space-y-6">
       <Link to={backTo} className="text-sm text-blue-600 hover:underline">
         ← Back to tasks
       </Link>

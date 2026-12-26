@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, type ReactNode } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { Pagination } from "../components/Pagination";
 import { TaskItem } from "../components/TaskItem";
 import {
@@ -190,7 +190,7 @@ export default function TasksPage() {
           className={`space-y-3 ${isRefetching ? "opacity-60" : ""}`}
         >
           {items.map((task) => (
-            <TaskItem key={task._id} task={task} />
+            <TaskItem key={task._id} task={task} onDeleted={reload} />
           ))}
         </ul>
         {meta && (
@@ -206,8 +206,19 @@ export default function TasksPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Tasks</h1>
+    <div className="task-management-page space-y-6">
+      <div className="dashboard-heading flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">Tasks</h1>
+          <p>Stay on top of your work, priorities, and deadlines.</p>
+        </div>
+        <Link
+          to="/tasks/new"
+          className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+        >
+          + Add task
+        </Link>
+      </div>
 
       <section
         aria-label="Filters"

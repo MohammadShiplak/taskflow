@@ -12,7 +12,7 @@ export default function NewProjectPage() {
   const toast = useToast();
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="project-form-page mx-auto max-w-2xl space-y-6">
       <h1 className="text-2xl font-bold">New project</h1>
       <ProjectForm
         defaultValues={emptyProjectFormValues}

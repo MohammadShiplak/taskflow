@@ -114,7 +114,11 @@ export default function ProjectsPage() {
           className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${isRefetching ? "opacity-60" : ""}`}
         >
           {data.items.map((project) => (
-            <ProjectCard key={project._id} project={project} />
+            <ProjectCard
+              key={project._id}
+              project={project}
+              onDeleted={reload}
+            />
           ))}
         </ul>
         <Pagination
@@ -129,9 +133,12 @@ export default function ProjectsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Projects</h1>
+    <div className="project-management-page space-y-6">
+      <div className="dashboard-heading flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">Projects</h1>
+          <p>Plan your work and track progress across projects.</p>
+        </div>
         <Link
           to="/projects/new"
           className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"

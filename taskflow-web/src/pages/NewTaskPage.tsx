@@ -15,7 +15,7 @@ export default function NewTaskPage() {
   const toast = useToast();
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="task-form-page mx-auto max-w-2xl space-y-6">
       <h1 className="text-2xl font-bold">New task</h1>
       <TaskForm
         defaultValues={defaultValues}

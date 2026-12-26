@@ -91,7 +91,7 @@ export default function ProjectDetailsPage() {
     );
 
   return (
-    <article className="mx-auto max-w-4xl space-y-6">
+    <article className="project-detail-page mx-auto max-w-4xl space-y-6">
       <Link to="/projects" className="text-sm text-blue-600 hover:underline">
         ← Back to projects
       </Link>
@@ -208,7 +208,15 @@ export default function ProjectDetailsPage() {
           <>
             <ul className="space-y-3">
               {tasks.items.map((task) => (
-                <TaskItem key={task._id} task={task} showProject={false} />
+                <TaskItem
+                  key={task._id}
+                  task={task}
+                  showProject={false}
+                  onDeleted={() => {
+                    tasks.reload();
+                    reload();
+                  }}
+                />
               ))}
             </ul>
             {tasks.meta && tasks.meta.total > tasks.items.length && (
