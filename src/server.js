@@ -32,8 +32,6 @@ app.get("/health", (req, res) => {
 app.use(notFound);
 app.use(errorHandler);
 
-const DB_STATES = ["disconnected", "connected", "connecting", "disconnecting"];
-
 try {
   await connectDB();
 } catch (err) {

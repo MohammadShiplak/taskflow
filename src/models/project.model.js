@@ -32,5 +32,6 @@ projectSchema.index(
   { unique: true, collation: { locale: "en", strength: 2 } },
 );
 projectSchema.index({ owner: 1, status: 1, createdAt: -1 });
+projectSchema.index({ owner: 1, createdAt: -1, _id: -1 });
 
 export default mongoose.model("Project", projectSchema);
