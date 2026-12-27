@@ -19,7 +19,7 @@ export function errorHandler(err, req, res, next) {
 
   const error = toAppError(err);
   const status = error.statusCode || 500;
-  if (status >= 500) console.error(err);
+  if (status >= 500) res.err = err;
 
   res.status(status).json({
     status: status < 500 ? "fail" : "error",
