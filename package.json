@@ -4,7 +4,7 @@
   "description": "TaskFlow - Task Management System API",
   "main": "src/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "vitest run --config src/vitest.config.js",
     "start": "node --env-file=.env src/server.js",
     "dev": "node --watch --env-file=.env src/server.js",
     "backfill:priority-rank": "node --env-file=.env scripts/backfill-priority-rank.js"
@@ -27,6 +27,9 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "pino-pretty": "^13.2.0"
+    "mongodb-memory-server": "^12.1.0",
+    "pino-pretty": "^13.2.0",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
   }
 }
