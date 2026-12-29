@@ -7,7 +7,9 @@ beforeAll(startDb);
 afterAll(stopDb);
 
 test("health check reports ok", async () => {
-  await request(app).get("/health").expect(200, { status: "ok" });
+  await request(app)
+    .get("/health")
+    .expect(200, { status: "ok", database: "connected" });
 });
 
 test("unknown route returns 404", async () => {

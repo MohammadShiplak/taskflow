@@ -13,6 +13,7 @@ import pinoHttp from "pino-http";
 import { logger } from "./utils/logger.js";
 import { openApiSpec } from "./docs/openapi.js";
 export const app = express();
+const DB_STATES = ["disconnected", "connected", "connecting", "disconnecting"];
 
 app.use(pinoHttp({ logger }));
 app.use(helmet());
@@ -29,8 +30,12 @@ app.get("/api-docs/", (req, res) => {
 });
 
 app.get("/health", (req, res) => {
-  const up = mongoose.connection.readyState === 1;
-  res.status(up ? 200 : 503).json({ status: up ? "ok" : "unavailable" });
+  const state = mongoose.connection.readyState;
+  const healthy = state === 1;
+  res.status(healthy ? 200 : 503).json({
+    status: healthy ? "ok" : "unavailable",
+    database: DB_STATES[state],
+  });
 });
 
 app.use(notFound);
