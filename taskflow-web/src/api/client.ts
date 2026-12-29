@@ -1,6 +1,8 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 import type { ApiFailure, ApiSuccess } from "../types/api";
 
+if (typeof window !== "undefined") window.localStorage.removeItem("JWT");
+
 let accessToken: string | null = null;
 export const setAccessToken = (token: string | null) => {
   accessToken = token;
