@@ -6,12 +6,13 @@ import {
   refreshSession,
   registerUser,
 } from "../services/auth.service.js";
+import { env } from "../config/env.js";
 import { REFRESH_TTL_MS } from "../utils/tokens.js";
 
 const COOKIE_NAME = "refreshToken";
 const baseCookie = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
+  secure: env.nodeEnv === "production",
   sameSite: "strict",
   path: "/api/v1/auth",
 };
