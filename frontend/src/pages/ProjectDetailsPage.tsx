@@ -168,8 +168,11 @@ export default function ProjectDetailsPage() {
           <div className="flex gap-4 text-sm">
             <Link
               to={`/tasks/new?project=${project._id}`}
-              className="text-blue-600 hover:underline"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#5146c7] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#4035ad] focus-visible:outline-2 focus-visible:outline-offset-2"
             >
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M10 4v12M4 10h12" />
+              </svg>
               Add task
             </Link>
             <Link

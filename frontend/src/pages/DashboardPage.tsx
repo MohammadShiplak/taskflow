@@ -57,8 +57,9 @@ export default function DashboardPage() {
     <div className={`dashboard-page space-y-6 ${isRefetching ? "opacity-60" : ""}`} aria-busy={isRefetching}>
       <div className="dashboard-heading flex flex-wrap items-end justify-between gap-3">
         <div>
+          <span className="tf-eyebrow">WORKSPACE OVERVIEW</span>
           <h1 className="text-2xl font-bold">Dashboard</h1>
-          <p className="mt-1 text-gray-600">Welcome back, {user?.name}.</p>
+          <p className="mt-1 text-gray-600">Welcome back, {user?.name}. Here’s your workspace at a glance.</p>
         </div>
         <div className="w-44">
           <SelectField label="Period" value={String(weeks)}
@@ -69,7 +70,7 @@ export default function DashboardPage() {
       </div>
 
       <section aria-labelledby="task-summary">
-        <h2 id="task-summary" className="sr-only">Task summary</h2>
+        <h2 id="task-summary" className="tf-section-title">Task summary</h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <SummaryCard label="Total tasks" value={summary.totalTasks} to="/tasks" />
           <SummaryCard label="Pending" value={summary.todoTasks} to="/tasks?status=todo" />
@@ -82,7 +83,7 @@ export default function DashboardPage() {
       </section>
 
       <section aria-labelledby="project-summary">
-        <h2 id="project-summary" className="sr-only">Project summary</h2>
+        <h2 id="project-summary" className="tf-section-title">Project summary</h2>
         <ul className="grid gap-3 sm:grid-cols-3">
           <SummaryCard label="Total projects" value={summary.totalProjects} to="/projects" />
           <SummaryCard label="Active projects" value={summary.activeProjects} to="/projects?status=active" />
@@ -90,6 +91,7 @@ export default function DashboardPage() {
         </ul>
       </section>
 
+      <h2 className="tf-section-title">Work insights</h2>
       <div className="grid gap-4 lg:grid-cols-2">
         <DistributionChart title="Tasks by status"
           items={data.tasksByStatus.map(({ status, count }) => ({
